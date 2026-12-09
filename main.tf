@@ -35,5 +35,15 @@ resource "azurerm_private_endpoint" "private_endpoints" {
       private_dns_zone_ids = private_dns_zone_group.value.private_dns_zone_ids
     }
   }
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 

@@ -25,6 +25,11 @@ Optional:
     - private_dns_zone_group (block):
         - name (required)
         - private_dns_zone_ids (required)
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -52,6 +57,12 @@ EOT
     private_dns_zone_group = optional(object({
       name                 = string
       private_dns_zone_ids = list(string)
+    }))
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
     }))
   }))
   validation {
