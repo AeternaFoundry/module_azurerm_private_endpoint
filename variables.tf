@@ -76,6 +76,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
+        length(trimspace(v.location)) > 0
+      )
+    ])
+    error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoints : (
         v.edge_zone == null || (length(v.edge_zone) > 0)
       )
     ])
@@ -116,6 +124,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.subnet_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoints : (
         v.private_dns_zone_group == null || (length(v.private_dns_zone_group.name) != 1)
       )
     ])
@@ -124,10 +140,26 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
+        v.private_dns_zone_group == null || (alltrue([for x in v.private_dns_zone_group.private_dns_zone_ids : can(regex("^(/[^/]+/[^/]+)+$", x))]))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoints : (
         length(v.private_service_connection.name) != 1
       )
     ])
     error_message = "[from validate.PrivateLinkName: invalid when len(value) == 1]"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoints : (
+        v.private_service_connection.private_connection_resource_id == null || (can(regex("^(/[^/]+/[^/]+)+$", v.private_service_connection.private_connection_resource_id)))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
   }
   validation {
     condition = alltrue([
@@ -177,6 +209,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 25 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
