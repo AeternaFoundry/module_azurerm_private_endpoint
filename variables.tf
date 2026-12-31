@@ -68,10 +68,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
-        length(v.name) != 1
+        can(regex("^[a-zA-Z\\d]$|^[a-zA-Z\\d][a-zA-Z\\d-_.]{0,78}[a-zA-Z\\d_]$", v.name))
       )
     ])
-    error_message = "[from validate.PrivateLinkName: invalid when len(value) == 1]"
+    error_message = "must be between 1 - 80 characters long, begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, periods, hyphens or underscores"
   }
   validation {
     condition = alltrue([
@@ -132,10 +132,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
-        v.private_dns_zone_group == null || (length(v.private_dns_zone_group.name) != 1)
+        v.private_dns_zone_group == null || (can(regex("^[a-zA-Z\\d]$|^[a-zA-Z\\d][a-zA-Z\\d-_.]{0,78}[a-zA-Z\\d_]$", v.private_dns_zone_group.name)))
       )
     ])
-    error_message = "[from validate.PrivateLinkName: invalid when len(value) == 1]"
+    error_message = "must be between 1 - 80 characters long, begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, periods, hyphens or underscores"
   }
   validation {
     condition = alltrue([
@@ -148,10 +148,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
-        length(v.private_service_connection.name) != 1
+        can(regex("^[a-zA-Z\\d]$|^[a-zA-Z\\d][a-zA-Z\\d-_.]{0,78}[a-zA-Z\\d_]$", v.private_service_connection.name))
       )
     ])
-    error_message = "[from validate.PrivateLinkName: invalid when len(value) == 1]"
+    error_message = "must be between 1 - 80 characters long, begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, periods, hyphens or underscores"
   }
   validation {
     condition = alltrue([
@@ -164,6 +164,14 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
+        v.private_service_connection.private_connection_resource_alias == null || (can(regex("\\.azure\\.privatelinkservice$", v.private_service_connection.private_connection_resource_alias)))
+      )
+    ])
+    error_message = "expected to have suffix `.azure.privatelinkservice`"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.private_endpoints : (
         v.private_service_connection.request_message == null || (length(v.private_service_connection.request_message) >= 1 && length(v.private_service_connection.request_message) <= 140)
       )
     ])
@@ -172,10 +180,10 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.private_endpoints : (
-        v.ip_configuration == null || alltrue([for item in v.ip_configuration : (length(item.name) != 1)])
+        v.ip_configuration == null || alltrue([for item in v.ip_configuration : (can(regex("^[a-zA-Z\\d]$|^[a-zA-Z\\d][a-zA-Z\\d-_.]{0,78}[a-zA-Z\\d_]$", item.name)))])
       )
     ])
-    error_message = "[from validate.PrivateLinkName: invalid when len(value) == 1]"
+    error_message = "must be between 1 - 80 characters long, begin with a letter or number, end with a letter, number or underscore, and may contain only letters, numbers, periods, hyphens or underscores"
   }
   validation {
     condition = alltrue([
@@ -209,6 +217,6 @@ EOT
     ])
     error_message = "[from tags.Validate: invalid when len(value) > 50]"
   }
-  # Note: 18 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
